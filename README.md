@@ -57,7 +57,9 @@ cd backend
 npm ci
 ```
 
-Copy `.env.example` to `.env` using `Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` on macOS/Linux. In MongoDB Atlas, create a cluster and database user, allow your current IP address in Network Access, and obtain the driver connection string. Set `MONGODB_URI` in `backend/.env` to that URI, including the database name and database user credentials. Percent-encode special characters in the username and password. Keep `.env` private. The backend waits for the database connection before listening and exits if the connection fails. Start the API with
+Copy `.env.example` to `.env` using `Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` on macOS/Linux. In MongoDB Atlas, create a cluster and database user, allow your current IP address in Network Access, and obtain the driver connection string. Set `MONGODB_URI` in `backend/.env` to that URI, including the database name and database user credentials. Percent-encode special characters in the username and password. Keep `.env` private. The backend waits for the database connection before listening and exits if the connection fails.
+
+Set `JWT_SECRET` to a private, randomly generated value of at least 32 characters and `JWT_EXPIRES_IN_SECONDS` to a positive integer such as `3600`. To generate a secret locally, run `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` and place the result only in your backend `.env`. The backend refuses to start if either JWT setting is missing or invalid. Start the API with
 
 ```sh
 npm run dev
@@ -75,11 +77,33 @@ npm ci
 npm run dev
 ```
 
-Open [the homepage](http://localhost:5173) to see **Online PG Booking System**. Each development server watches its source files. Press Ctrl+C in its terminal to stop it.
+Open [the homepage](http://localhost:5173) to use the registration form. The frontend calls `http://localhost:5000` by default. If the backend uses a different address, copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_URL` to the backend origin. Restart Vite after changing it. Each development server watches its source files. Press Ctrl+C in its terminal to stop it.
 
 ### Build and run compiled output
 
 Run `npm run build` in each app directory to check TypeScript and create its `dist/` folder. From `backend/`, run `npm start` to serve the compiled API. From `frontend/`, run `npm run preview` to preview the built site at the URL Vite prints.
+
+### Backend tests
+
+From `backend/`, run `npm test` to build the backend and run the model, registration and authentication API tests. The tests use a mocked database collection and do not require MongoDB. From `frontend/`, run `npm test` to check registration, login, route protection and logout with a mocked API.
+
+The User model stores roles as `student`, `pg_owner`, and `super_admin`, and account statuses as `active` or `suspended`. Email uniqueness is enforced by a MongoDB unique index, so the index must be built before duplicate emails can be rejected.
+
+The model excludes password hashes from ordinary queries and removes them when Mongoose documents are serialized. Future API code must also remove the hash from any plain object produced by explicitly selecting it, such as a query using both `+passwordHash` and `lean()`.
+
+### Registration
+
+With MongoDB configured and both development servers running, open the frontend, fill in the form, select Student or PG Owner, and submit it. A successful registration creates an active user in MongoDB and displays a confirmation. Reusing the same email displays an error.
+
+`POST /api/auth/register` accepts a JSON body with `name`, `email`, `phoneNumber`, `password`, and `role`. The public role values are `student` and `pg_owner`. Passwords must contain at least eight characters and fit within bcrypt's 72-byte UTF-8 limit. The API returns HTTP 201 with a message and safe user details, HTTP 400 for invalid input, or HTTP 409 for an existing email. The server builds the unique email index before accepting requests, which protects against simultaneous registrations. Existing duplicate emails must be resolved in MongoDB before the index can be created.
+
+### Login and logout
+
+After registering, use the login link and enter the same email and password. The app opens the dashboard for the account's role. Refreshing the page restores the session after the API verifies it. Use **Log out** to return to the login page. Student and PG Owner accounts can be registered through the form. Super Admin accounts require separate provisioning.
+
+`POST /api/auth/login` accepts JSON with `email` and `password` and returns a JWT, its lifetime in seconds, and safe user details. Send the JWT as `Authorization: Bearer <token>` to `GET /api/auth/me` or `GET /api/auth/dashboard/:role`, where the role is `student`, `pg_owner`, or `super_admin`. Protected endpoints verify the signature and expiry and check the current account status and role in MongoDB.
+
+The browser stores the token in session storage for the current tab. Logout removes it from that tab and the client returns to login. Logout does not revoke an already issued token on the server, so a copied token can remain usable until it expires. Suspending or removing its user blocks protected requests immediately. JavaScript running in the page can access session storage, so protect the application from cross-site scripting.
 
 ## Development Team
 
