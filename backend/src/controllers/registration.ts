@@ -1,6 +1,6 @@
-import bcrypt from 'bcrypt';
 import type { Request, Response } from 'express';
-import { UserModel } from '../models/user.js';
+import { hashPassword, isValidPassword, PASSWORD_REQUIREMENTS } from '../auth/password.js';
+import { isDuplicateUserEmailError, UserModel } from '../models/user.js';
 
 export async function register(request: Request, response: Response): Promise<void> {
   const { name, email, phoneNumber, password, role } = request.body ?? {};
@@ -12,8 +12,8 @@ export async function register(request: Request, response: Response): Promise<vo
     response.status(400).json({ message: 'User type must be Student or PG Owner.' });
     return;
   }
-  if (password.length < 8 || !password.trim() || Buffer.byteLength(password, 'utf8') > 72) {
-    response.status(400).json({ message: 'Password must be at least 8 characters and no more than 72 UTF-8 bytes.' });
+  if (!isValidPassword(password)) {
+    response.status(400).json({ message: PASSWORD_REQUIREMENTS });
     return;
   }
 
@@ -38,7 +38,7 @@ export async function register(request: Request, response: Response): Promise<vo
       return;
     }
 
-    user.passwordHash = await bcrypt.hash(password, 12);
+    user.passwordHash = await hashPassword(password);
     await user.save();
     response.status(201).json({
       message: 'Registration successful.',
@@ -54,9 +54,7 @@ export async function register(request: Request, response: Response): Promise<vo
       },
     });
   } catch (error) {
-    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 11000 &&
-        'keyPattern' in error && typeof error.keyPattern === 'object' && error.keyPattern !== null &&
-        'email' in error.keyPattern) {
+    if (isDuplicateUserEmailError(error)) {
       response.status(409).json({ message: 'An account with this email already exists.' });
       return;
     }

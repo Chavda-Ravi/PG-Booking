@@ -73,3 +73,9 @@ const userSchema = new Schema<User>(
 );
 
 export const UserModel = model<User>('User', userSchema);
+
+export function isDuplicateUserEmailError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 11000 &&
+    'keyPattern' in error && typeof error.keyPattern === 'object' && error.keyPattern !== null &&
+    'email' in error.keyPattern;
+}

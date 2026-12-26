@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
-    "test": "npm run build && node --test dist/models/user.test.js dist/routes/registration.test.js dist/routes/auth.test.js",
+    "test": "npm run build && node --test dist/models/user.test.js dist/routes/registration.test.js dist/routes/auth.test.js dist/scripts/provision-super-admin.test.js",
+    "create-super-admin": "npm run build && node dist/scripts/create-super-admin.js",
     "start": "node dist/server.js"
   },
   "dependencies": {

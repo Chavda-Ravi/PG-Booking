@@ -85,7 +85,7 @@ Run `npm run build` in each app directory to check TypeScript and create its `di
 
 ### Backend tests
 
-From `backend/`, run `npm test` to build the backend and run the model, registration and authentication API tests. The tests use a mocked database collection and do not require MongoDB. From `frontend/`, run `npm test` to check registration, login, route protection and logout with a mocked API.
+From `backend/`, run `npm test` to build the backend and run the model, registration, authentication API, and Super Admin provisioning tests. The tests use mocked database operations and do not require MongoDB. From `frontend/`, run `npm test` to check registration, login, route protection and logout with a mocked API.
 
 The User model stores roles as `student`, `pg_owner`, and `super_admin`, and account statuses as `active` or `suspended`. Email uniqueness is enforced by a MongoDB unique index, so the index must be built before duplicate emails can be rejected.
 
@@ -96,6 +96,19 @@ The model excludes password hashes from ordinary queries and removes them when M
 With MongoDB configured and both development servers running, open the frontend, fill in the form, select Student or PG Owner, and submit it. A successful registration creates an active user in MongoDB and displays a confirmation. Reusing the same email displays an error.
 
 `POST /api/auth/register` accepts a JSON body with `name`, `email`, `phoneNumber`, `password`, and `role`. The public role values are `student` and `pg_owner`. Passwords must contain at least eight characters and fit within bcrypt's 72-byte UTF-8 limit. The API returns HTTP 201 with a message and safe user details, HTTP 400 for invalid input, or HTTP 409 for an existing email. The server builds the unique email index before accepting requests, which protects against simultaneous registrations. Existing duplicate emails must be resolved in MongoDB before the index can be created.
+
+### Create the initial Super Admin
+
+An authorized developer can run the command from a trusted interactive terminal. Install the backend dependencies and verify that `MONGODB_URI` in the backend environment points to the intended database. Use a MongoDB account with access to read and insert users and create the user indexes.
+
+```sh
+cd backend
+npm run create-super-admin
+```
+
+Enter the account holder's name, email address, and phone number when prompted. Example values are `Example Admin`, `admin@example.com`, and `+1 202 555 0100`. Use a unique password of at least eight characters and at most 72 UTF-8 bytes. The command hides the password and confirmation as you type. Keep account credentials out of command arguments and configuration files.
+
+If the email already belongs to an account, the command reports the duplicate and exits without changing the account. After successful provisioning, start the API and frontend with the API pointing to the same database. Open [the login page](http://localhost:5173/login) and enter the provisioned email and password. The app opens the Super Admin dashboard at `/dashboard/super_admin`.
 
 ### Login and logout
 
