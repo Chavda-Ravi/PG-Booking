@@ -1,7 +1,7 @@
-import mongoose, { type ConnectOptions } from 'mongoose';
+import mongoose from 'mongoose';
 import { env } from './env.js';
 
-export async function connectDatabase(options?: ConnectOptions): Promise<void> {
+export async function connectDatabase(options) {
   if (!env.mongodbUri) {
     throw new Error('MONGODB_URI is required in the backend environment.');
   }

@@ -4,7 +4,7 @@ import { connectDatabase } from './config/database.js';
 import { UserModel } from './models/user.js';
 import mongoose from 'mongoose';
 
-async function startServer(): Promise<void> {
+async function startServer() {
   try {
     jwtConfig();
   } catch {

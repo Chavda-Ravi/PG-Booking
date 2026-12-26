@@ -4,11 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "tsc",
-    "test": "npm run build && node --test dist/models/user.test.js dist/routes/registration.test.js dist/routes/auth.test.js dist/scripts/provision-super-admin.test.js",
-    "create-super-admin": "npm run build && node dist/scripts/create-super-admin.js",
-    "start": "node dist/server.js"
+    "dev": "node --watch src/server.js",
+    "test": "node --test \"src/**/*.test.js\"",
+    "create-super-admin": "node src/scripts/create-super-admin.js",
+    "start": "node src/server.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
@@ -17,14 +16,5 @@
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.18.0"
-  },
-  "devDependencies": {
-    "@types/bcrypt": "^6.0.0",
-    "@types/cors": "^2.8.0",
-    "@types/express": "^5.0.0",
-    "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^22.18.0",
-    "tsx": "^4.20.0",
-    "typescript": "~5.9.2"
   }
 }

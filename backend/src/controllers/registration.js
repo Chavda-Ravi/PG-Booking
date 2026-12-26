@@ -1,8 +1,7 @@
-import type { Request, Response } from 'express';
 import { hashPassword, isValidPassword, PASSWORD_REQUIREMENTS } from '../auth/password.js';
 import { isDuplicateUserEmailError, UserModel } from '../models/user.js';
 
-export async function register(request: Request, response: Response): Promise<void> {
+export async function register(request, response) {
   const { name, email, phoneNumber, password, role } = request.body ?? {};
   if (![name, email, phoneNumber, password, role].every((value) => typeof value === 'string')) {
     response.status(400).json({ message: 'Name, email, phone number, password and user type are required.' });
@@ -20,7 +19,7 @@ export async function register(request: Request, response: Response): Promise<vo
   const user = new UserModel({ name, email, phoneNumber, role, passwordHash: 'pending' });
   const validationError = user.validateSync();
   if (validationError) {
-    const messages: Record<string, string> = {
+    const messages = {
       name: 'Name is required and must be at most 100 characters.',
       email: 'Enter a valid email address of at most 254 characters.',
       phoneNumber: 'Enter a phone number containing 7 to 15 digits.',

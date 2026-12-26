@@ -20,7 +20,7 @@ async function promptForCredentials() {
   prompt.once('close', () => abort.abort());
   prompt.once('SIGINT', () => prompt.close());
 
-  async function hiddenQuestion(label: string): Promise<string> {
+  async function hiddenQuestion(label) {
     stdout.write(label);
     hideInput = true;
     try {
@@ -43,7 +43,7 @@ async function promptForCredentials() {
   }
 }
 
-async function main(): Promise<void> {
+async function main() {
   if (!stdin.isTTY || !stdout.isTTY || process.argv.length !== 2) {
     console.error('Run npm run create-super-admin in an interactive terminal and enter credentials at the prompts.');
     process.exitCode = 1;

@@ -15,7 +15,7 @@ const credentials = {
 
 test('provisions Super Admins against the unique email index', async (t) => {
   const email = 'admin@example.com';
-  const saved = new Map<string, Record<string, unknown>>();
+  const saved = new Map();
   let indexReady = false;
   let simulateRace = false;
   let inserts = 0;
@@ -23,14 +23,14 @@ test('provisions Super Admins against the unique email index', async (t) => {
   t.mock.method(UserModel, 'createIndexes', async () => {
     indexReady = true;
   });
-  t.mock.method(UserModel.collection, 'findOne', async (filter: { email: string }) => {
+  t.mock.method(UserModel.collection, 'findOne', async (filter) => {
     assert.equal(indexReady, true);
     return simulateRace ? null : saved.get(filter.email) ?? null;
   });
-  t.mock.method(UserModel.collection, 'insertOne', async (document: Record<string, unknown>) => {
+  t.mock.method(UserModel.collection, 'insertOne', async (document) => {
     assert.equal(indexReady, true);
     inserts++;
-    const address = document.email as string;
+    const address = document.email;
     if (saved.has(address)) {
       throw Object.assign(new Error('duplicate'), { code: 11000, keyPattern: { email: 1 } });
     }
@@ -63,7 +63,7 @@ test('provisions Super Admins against the unique email index', async (t) => {
     assert.equal(user.phoneNumber, credentials.phoneNumber);
     assert.equal(user.role, 'super_admin');
     assert.equal(user.accountStatus, 'active');
-    const hash = user.passwordHash as string;
+    const hash = user.passwordHash;
     assert.equal(bcrypt.getRounds(hash), 12);
     assert.equal(await bcrypt.compare(credentials.password, hash), true);
   });

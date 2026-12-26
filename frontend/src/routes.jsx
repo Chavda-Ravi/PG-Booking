@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
-import { Registration } from './App';
+import { useCallback, useEffect, useState } from 'react';
+import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import { Registration } from './App.jsx';
+import { DashboardHome, DashboardLayout } from './DashboardLayout.jsx';
+import { dashboardLinks, profileLink } from './dashboardLinks.js';
+import { StudentProfile } from './StudentProfile.jsx';
 
 const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '');
-type Role = 'student' | 'pg_owner' | 'super_admin';
-type User = { id: string; name: string; email: string; role: Role };
-type Session = { token: string; expiresAt: number; user: User };
 const storageKey = 'pg-booking-session';
-const labels: Record<Role, string> = { student: 'Student', pg_owner: 'PG Owner', super_admin: 'Super Admin' };
+const labels = { student: 'Student', pg_owner: 'PG Owner', super_admin: 'Super Admin' };
 
-function readSession(): Session | null {
+function readSession() {
   try {
     const value = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
     if (typeof value?.token === 'string' && Number.isFinite(value.expiresAt) && value.expiresAt > Date.now()) {
@@ -22,14 +22,14 @@ function readSession(): Session | null {
   return null;
 }
 
-function Login({ onLogin }: { onLogin: (session: Session) => void }) {
+function Login({ onLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event) {
     event.preventDefault();
     setMessage('');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || !password) {
@@ -48,7 +48,7 @@ function Login({ onLogin }: { onLogin: (session: Session) => void }) {
         setMessage(data.message || 'Unable to log in.');
         return;
       }
-      const session: Session = { token: data.token, expiresAt: Date.now() + data.expiresIn * 1000, user: data.user };
+      const session = { token: data.token, expiresAt: Date.now() + data.expiresIn * 1000, user: data.user };
       sessionStorage.setItem(storageKey, JSON.stringify(session));
       onLogin(session);
       navigate(`/dashboard/${session.user.role}`, { replace: true });
@@ -73,35 +73,63 @@ function Login({ onLogin }: { onLogin: (session: Session) => void }) {
   </section></main>;
 }
 
-function Dashboard({ session, onLogout }: { session: Session; onLogout: () => void }) {
-  const { role } = useParams();
+function Dashboard({ session, onLogout }) {
+  const { role, name } = session.user;
   const [message, setMessage] = useState('Loading dashboard…');
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
       try {
-        const response = await fetch(`${apiUrl}/api/auth/dashboard/${session.user.role}`, {
+        const response = await fetch(`${apiUrl}/api/auth/dashboard/${role}`, {
           headers: { Authorization: `Bearer ${session.token}` }, signal: controller.signal,
         });
+        if (controller.signal.aborted) return;
         if (response.status === 401) { onLogout(); return; }
         if (!response.ok) { setMessage('Unable to load dashboard.'); return; }
-        setMessage(`Welcome, ${session.user.name}.`);
+        setMessage(name?.trim() ? `Welcome, ${name}.` : 'Welcome.');
       } catch {
         if (!controller.signal.aborted) setMessage('Unable to reach the server.');
       }
     }
     void load();
     return () => controller.abort();
-  }, [session, onLogout]);
-  if (role !== session.user.role) return <Navigate to={`/dashboard/${session.user.role}`} replace />;
+  }, [session.token, role, name, onLogout]);
+  if (role !== 'super_admin') {
+    return <DashboardHome role={role} title={`${labels[role]} dashboard`} message={message} />;
+  }
   return <main className="page"><section className="card login-card">
     <p className="eyebrow">PG Booking</p><h1>{labels[session.user.role]} dashboard</h1>
-    <p role="status">{message}</p><button onClick={onLogout}>Log out</button>
+    <p role="status">{message}</p>
+    <button onClick={onLogout}>Log out</button>
   </section></main>;
 }
 
+function DashboardAccess({ session, onLogout }) {
+  const { role } = useParams();
+  if (!session) return <Navigate to="/login" replace />;
+  if (role !== session.user.role) return <Navigate to={`/dashboard/${session.user.role}`} replace />;
+  if (role === 'super_admin') return <Outlet />;
+  return <DashboardLayout user={session.user} onLogout={onLogout} />;
+}
+
+function DashboardSection({ session, onLogout, onNameChange }) {
+  const { section } = useParams();
+  const { role } = session.user;
+  if (!dashboardLinks[role]) return <Navigate to={`/dashboard/${role}`} replace />;
+  const item = section === profileLink.path ? profileLink : dashboardLinks[role].find(({ path }) => path === section);
+  if (!item) return <Navigate to={`/dashboard/${role}`} replace />;
+
+  if (role === 'student' && section === 'profile') {
+    return <StudentProfile key={session.token} apiUrl={apiUrl} token={session.token} onLogout={onLogout} onNameChange={onNameChange} />;
+  }
+  return <main className="dashboard-section">
+    <h1>{item.label}</h1>
+    <p>This feature will be available in a future increment.</p>
+  </main>;
+}
+
 export function AppRoutes() {
-  const [session, setSession] = useState<Session | null>(readSession);
+  const [session, setSession] = useState(readSession);
   const [checking, setChecking] = useState(!!session);
   const logout = useCallback(() => {
     sessionStorage.removeItem(storageKey);
@@ -111,7 +139,7 @@ export function AppRoutes() {
   useEffect(() => {
     if (!session) { setChecking(false); return; }
     const controller = new AbortController();
-    let timeout: ReturnType<typeof setTimeout>;
+    let timeout;
     const scheduleExpiry = () => {
       const remaining = session.expiresAt - Date.now();
       if (remaining <= 0) { logout(); return; }
@@ -121,7 +149,7 @@ export function AppRoutes() {
     async function verify() {
       try {
         const response = await fetch(`${apiUrl}/api/auth/me`, {
-          headers: { Authorization: `Bearer ${session!.token}` }, signal: controller.signal,
+          headers: { Authorization: `Bearer ${session.token}` }, signal: controller.signal,
         });
         if (response.status === 401) { logout(); return; }
         if (!response.ok) throw new Error('Session verification failed');
@@ -138,10 +166,22 @@ export function AppRoutes() {
   }, [session?.token, session?.expiresAt, checking, logout]);
 
   if (checking) return <main className="page"><p role="status">Checking session…</p></main>;
+
+  function updateSessionName(name) {
+    if (!session || session.user.name === name) return;
+    const updated = { ...session, user: { ...session.user, name } };
+    sessionStorage.setItem(storageKey, JSON.stringify(updated));
+    setSession(updated);
+  }
+
   return <Routes>
     <Route path="/" element={<Registration />} />
     <Route path="/login" element={session ? <Navigate to={`/dashboard/${session.user.role}`} replace /> : <Login onLogin={setSession} />} />
-    <Route path="/dashboard/:role" element={session ? <Dashboard session={session} onLogout={logout} /> : <Navigate to="/login" replace />} />
+    <Route path="/dashboard/:role" element={<DashboardAccess session={session} onLogout={logout} />}>
+      <Route index element={<Dashboard session={session} onLogout={logout} />} />
+      <Route path=":section" element={<DashboardSection session={session} onLogout={logout} onNameChange={updateSessionName} />} />
+      <Route path="*" element={<Navigate to=".." replace />} />
+    </Route>
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>;
 }

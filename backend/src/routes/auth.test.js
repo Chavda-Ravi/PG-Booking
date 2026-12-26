@@ -18,7 +18,7 @@ test('login and protected routes enforce credentials, status and role', async (t
   const originalFindOne = UserModel.collection.findOne;
   Object.defineProperty(UserModel.collection, 'findOne', {
     configurable: true, writable: true,
-    value: async (query: { email?: string; _id?: mongoose.Types.ObjectId }) =>
+    value: async (query) =>
       users.find((user) => query.email ? user.email === query.email : user._id.equals(query._id)) ?? null,
   });
   const server = app.listen(0, '127.0.0.1');
@@ -27,13 +27,13 @@ test('login and protected routes enforce credentials, status and role', async (t
     const address = server.address();
     assert.ok(address && typeof address !== 'string');
     const base = `http://127.0.0.1:${address.port}/api/auth`;
-    async function login(email: string, password: string) {
+    async function login(email, password) {
       return fetch(`${base}/login`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
     }
-    async function get(path: string, token?: string) {
+    async function get(path, token) {
       return fetch(`${base}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
     }
 
@@ -64,7 +64,7 @@ test('login and protected routes enforce credentials, status and role', async (t
     await t.test('rejects missing, expired, tampered and suspended sessions', async () => {
       assert.equal((await get('/me')).status, 401);
       assert.equal((await get('/me', 'bad-token')).status, 401);
-      const expired = jwt.sign({}, process.env.JWT_SECRET!, { subject: users[0]._id.toString(), expiresIn: -1 });
+      const expired = jwt.sign({}, process.env.JWT_SECRET, { subject: users[0]._id.toString(), expiresIn: -1 });
       assert.equal((await get('/me', expired)).status, 401);
       const valid = await (await login(users[0].email, 'correct-password')).json();
       users[0].role = 'pg_owner';

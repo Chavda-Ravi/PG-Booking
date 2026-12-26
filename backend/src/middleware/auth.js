@@ -1,24 +1,15 @@
-import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import { jwtConfig } from '../config/env.js';
-import { USER_ROLES, UserModel, type UserRole } from '../models/user.js';
+import { USER_ROLES, UserModel } from '../models/user.js';
 
-declare global {
-  namespace Express {
-    interface Request {
-      auth?: { id: string; role: UserRole; name: string; email: string };
-    }
-  }
-}
-
-export async function authenticate(request: Request, response: Response, next: NextFunction): Promise<void> {
+export async function authenticate(request, response, next) {
   const match = /^Bearer\s+(\S+)$/i.exec(request.get('authorization') ?? '');
   if (!match) {
     response.status(401).json({ message: 'Authentication required.' });
     return;
   }
-  let id: string;
+  let id;
   try {
     const payload = jwt.verify(match[1], jwtConfig().secret, { algorithms: ['HS256'] });
     if (typeof payload === 'string' || typeof payload.exp !== 'number' ||
@@ -43,10 +34,10 @@ export async function authenticate(request: Request, response: Response, next: N
   }
 }
 
-export function requireRole(role: UserRole) {
-  return (request: Request, response: Response, next: NextFunction): void => {
+export function requireRole(role, message = 'You do not have access to this dashboard.') {
+  return (request, response, next) => {
     if (request.auth?.role !== role) {
-      response.status(403).json({ message: 'You do not have access to this dashboard.' });
+      response.status(403).json({ message });
       return;
     }
     next();

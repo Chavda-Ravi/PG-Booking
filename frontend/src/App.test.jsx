@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
-import { Registration } from './App';
+import { Registration } from './App.jsx';
 
 function App() {
   return <MemoryRouter><Registration /></MemoryRouter>;
@@ -57,7 +57,7 @@ test('sends registration to the API and shows success', async () => {
     name: 'Test Student', email: 'student@example.com', phoneNumber: '+91 98765 43210',
     password: 'password123', role: 'pg_owner',
   });
-  expect((screen.getByLabelText('Password') as HTMLInputElement).value).toBe('');
+  expect(screen.getByLabelText('Password').value).toBe('');
 });
 
 test('shows the API error', async () => {
@@ -72,12 +72,12 @@ test('shows the API error', async () => {
 });
 
 test('disables submission while registration is in progress', async () => {
-  let resolveRequest!: (response: { ok: boolean; json: () => Promise<object> }) => void;
+  let resolveRequest;
   vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise((resolve) => { resolveRequest = resolve; })));
   render(<App />);
   fillForm();
   fireEvent.click(screen.getByRole('button', { name: /create account/i }));
-  expect((screen.getByRole('button', { name: /creating account/i }) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.getByRole('button', { name: /creating account/i }).disabled).toBe(true);
   resolveRequest({ ok: true, json: async () => ({}) });
   await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
 });

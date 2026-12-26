@@ -1,14 +1,7 @@
 import { hashPassword, isValidPassword, PASSWORD_REQUIREMENTS } from '../auth/password.js';
 import { isDuplicateUserEmailError, UserModel } from '../models/user.js';
 
-interface SuperAdminCredentials {
-  name: string;
-  email: string;
-  phoneNumber: string;
-  password: string;
-}
-
-export async function provisionSuperAdmin({ name, email, phoneNumber, password }: SuperAdminCredentials) {
+export async function provisionSuperAdmin({ name, email, phoneNumber, password }) {
   if (!isValidPassword(password)) {
     return { created: false, message: PASSWORD_REQUIREMENTS };
   }

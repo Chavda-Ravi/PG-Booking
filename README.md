@@ -16,8 +16,8 @@ A production-oriented web application designed to simplify PG accommodation disc
 
 ## Planned Technology Stack
 
-- **Frontend:** React.js, Vite, TypeScript
-- **Backend:** Node.js, Express.js, TypeScript
+- **Frontend:** React.js, Vite, JavaScript (JSX), React Router and Lucide React
+- **Backend:** Node.js, Express.js, JavaScript (ES modules)
 - **Database:** MongoDB Atlas
 - **Caching:** Redis
 - **Real-Time Communication:** Socket.IO
@@ -32,21 +32,21 @@ The React homepage uses an Express API connected to MongoDB through Mongoose. Co
 frontend/
   index.html          Vite HTML entry
   src/
-    main.tsx          Mounts React
-    App.tsx           Homepage
+    main.jsx          Mounts React
+    App.jsx           Homepage
     styles.css        Homepage styles
-  vite.config.ts      React plugin and development port
+  vite.config.js      React plugin and development port
 backend/
   .env.example        Local configuration template
   src/
-    config/env.ts     Loads environment variables
-    config/database.ts Connects Mongoose to MongoDB
-    routes/health.ts  Handles GET /api/health
-    app.ts            Configures Express, CORS and routes
-    server.ts         Starts the HTTP listener
+    config/env.js     Loads environment variables
+    config/database.js Connects Mongoose to MongoDB
+    routes/health.js  Handles GET /api/health
+    app.js            Configures Express, CORS and routes
+    server.js         Starts the HTTP listener
 ```
 
-Each app has its own npm manifest, lockfile and TypeScript configuration. Use Node.js 22.18 or later in the 22.x line and npm.
+Each app has its own npm manifest and lockfile. Use Node.js 22.18 or later in the 22.x line and npm.
 
 ### Start the backend
 
@@ -79,13 +79,13 @@ npm run dev
 
 Open [the homepage](http://localhost:5173) to use the registration form. The frontend calls `http://localhost:5000` by default. If the backend uses a different address, copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_URL` to the backend origin. Restart Vite after changing it. Each development server watches its source files. Press Ctrl+C in its terminal to stop it.
 
-### Build and run compiled output
+### Run the backend and build the frontend
 
-Run `npm run build` in each app directory to check TypeScript and create its `dist/` folder. From `backend/`, run `npm start` to serve the compiled API. From `frontend/`, run `npm run preview` to preview the built site at the URL Vite prints.
+From `backend/`, run `npm start` to serve the API directly with Node.js. From `frontend/`, run `npm run build` to create `dist/`, then run `npm run preview` to preview the built site at the URL Vite prints.
 
 ### Backend tests
 
-From `backend/`, run `npm test` to build the backend and run the model, registration, authentication API, and Super Admin provisioning tests. The tests use mocked database operations and do not require MongoDB. From `frontend/`, run `npm test` to check registration, login, route protection and logout with a mocked API.
+From `backend/`, run `npm test` to run the model, registration, authentication API, Student profile API, and Super Admin provisioning tests with Node.js. The tests use mocked database operations and do not require MongoDB. From `frontend/`, run `npm test` to check registration, login, route protection, logout, and Student profile editing with a mocked API.
 
 The User model stores roles as `student`, `pg_owner`, and `super_admin`, and account statuses as `active` or `suspended`. Email uniqueness is enforced by a MongoDB unique index, so the index must be built before duplicate emails can be rejected.
 
@@ -117,6 +117,20 @@ After registering, use the login link and enter the same email and password. The
 `POST /api/auth/login` accepts JSON with `email` and `password` and returns a JWT, its lifetime in seconds, and safe user details. Send the JWT as `Authorization: Bearer <token>` to `GET /api/auth/me` or `GET /api/auth/dashboard/:role`, where the role is `student`, `pg_owner`, or `super_admin`. Protected endpoints verify the signature and expiry and check the current account status and role in MongoDB.
 
 The browser stores the token in session storage for the current tab. Logout removes it from that tab and the client returns to login. Logout does not revoke an already issued token on the server, so a copied token can remain usable until it expires. Suspending or removing its user blocks protected requests immediately. JavaScript running in the page can access session storage, so protect the application from cross-site scripting.
+
+### Student and PG Owner dashboards
+
+Sign in with each role and follow the links in the top navigation bar. Select **PG Booking** to return to your dashboard. On smaller screens, open the menu beside the avatar. The current page has a green underline.
+
+Select the avatar to see the signed-in name, email, **My Profile** and **Logout**. Check that Escape closes the dropdown and returns focus to the avatar. Test **Logout** from a section and reopen that URL to confirm that it redirects to login. Opening a dashboard link for another role while signed in returns you to your own dashboard. Sections still in development display a placeholder.
+
+### Student profile
+
+Student profiles reuse the name, email address, and phone number from the User document. College name and city are optional fields on the same document because each student has one profile. Existing accounts display empty fields until the student fills them in. Students can clear either optional field by saving it blank.
+
+With both development servers running, sign in as a Student and select **My Profile**. Check that the current details appear and that email is read-only. Change the name, phone number, college name, and city, then select **Save Changes** and refresh to confirm the changes persisted. Try saving a phone number with fewer than seven digits to see the validation message. Select **Cancel** to restore the last saved details. Open `/dashboard/student/profile` after signing out, then as a PG Owner, to check that it redirects to login and the PG Owner dashboard respectively.
+
+`GET /api/student/profile` returns the signed-in student's profile. `PATCH /api/student/profile` accepts one or more of `name`, `phoneNumber`, `collegeName`, and `city` and returns the updated profile. Send the session token in `Authorization: Bearer <token>`. The API takes the account ID from the session and rejects extra body fields such as email or an account ID. Both endpoints return HTTP 401 for a missing or invalid session and HTTP 403 for another role. Invalid updates return HTTP 400.
 
 ## Development Team
 

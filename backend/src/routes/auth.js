@@ -40,7 +40,7 @@ authRouter.get('/me', authenticate, (request, response) => {
   response.json({ user: request.auth });
 });
 
-for (const role of ['student', 'pg_owner', 'super_admin'] as const) {
+for (const role of ['student', 'pg_owner', 'super_admin']) {
   authRouter.get(`/dashboard/${role}`, authenticate, requireRole(role), (request, response) => {
     response.json({ user: request.auth });
   });

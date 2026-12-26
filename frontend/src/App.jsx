@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '');
@@ -14,7 +14,7 @@ export function Registration() {
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setMessage('');
     setSuccess(false);
@@ -42,7 +42,7 @@ export function Registration() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, phoneNumber, password, role }),
       });
-      const result: { message?: string } = await response.json();
+      const result = await response.json();
       if (!response.ok) {
         setMessage(result.message || 'Unable to register. Please try again.');
         return;

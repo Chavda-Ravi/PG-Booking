@@ -68,7 +68,7 @@ test('excludes password hashes from normal queries and serialized documents', as
     Object.defineProperty(UserModel.collection, 'findOne', {
       configurable: true,
       writable: true,
-      value: async (_filter: unknown, options: { projection?: unknown }) => {
+      value: async (_filter, options) => {
         assert.deepEqual(options.projection, { passwordHash: 0 });
         return null;
       },

@@ -1,23 +1,10 @@
 import { model, Schema } from 'mongoose';
 
-export const USER_ROLES = ['student', 'pg_owner', 'super_admin'] as const;
-export type UserRole = (typeof USER_ROLES)[number];
+export const USER_ROLES = ['student', 'pg_owner', 'super_admin'];
 
-export const ACCOUNT_STATUSES = ['active', 'suspended'] as const;
-export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
+export const ACCOUNT_STATUSES = ['active', 'suspended'];
 
-export interface User {
-  name: string;
-  email: string;
-  phoneNumber: string;
-  passwordHash: string;
-  role: UserRole;
-  accountStatus: AccountStatus;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-const userSchema = new Schema<User>(
+const userSchema = new Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 100 },
     email: {
@@ -34,7 +21,7 @@ const userSchema = new Schema<User>(
       required: true,
       trim: true,
       validate: {
-        validator: (value: string) =>
+        validator: (value) =>
           /^\+?[\d\s()-]+$/.test(value) &&
           value.replace(/\D/g, '').length >= 7 &&
           value.replace(/\D/g, '').length <= 15,
@@ -47,6 +34,8 @@ const userSchema = new Schema<User>(
       select: false,
       match: /\S/,
     },
+    collegeName: { type: String, trim: true, maxlength: 120 },
+    city: { type: String, trim: true, maxlength: 100 },
     role: { type: String, required: true, enum: USER_ROLES },
     accountStatus: {
       type: String,
@@ -72,9 +61,9 @@ const userSchema = new Schema<User>(
   },
 );
 
-export const UserModel = model<User>('User', userSchema);
+export const UserModel = model('User', userSchema);
 
-export function isDuplicateUserEmailError(error: unknown): boolean {
+export function isDuplicateUserEmailError(error) {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 11000 &&
     'keyPattern' in error && typeof error.keyPattern === 'object' && error.keyPattern !== null &&
     'email' in error.keyPattern;

@@ -6,20 +6,20 @@ import { app } from '../app.js';
 import { UserModel } from '../models/user.js';
 
 test('registration API validates and safely creates public accounts', async (t) => {
-  const saved = new Map<string, Record<string, unknown>>();
+  const saved = new Map();
   const originalFindOne = UserModel.collection.findOne;
   const originalInsertOne = UserModel.collection.insertOne;
   let simulateRace = false;
   Object.defineProperty(UserModel.collection, 'findOne', {
     configurable: true,
     writable: true,
-    value: async (filter: { email: string }) => simulateRace ? null : saved.get(filter.email) ?? null,
+    value: async (filter) => simulateRace ? null : saved.get(filter.email) ?? null,
   });
   Object.defineProperty(UserModel.collection, 'insertOne', {
     configurable: true,
     writable: true,
-    value: async (document: Record<string, unknown>) => {
-      const email = document.email as string;
+    value: async (document) => {
+      const email = document.email;
       if (saved.has(email)) {
         throw Object.assign(new Error('duplicate'), { code: 11000, keyPattern: { email: 1 } });
       }
@@ -41,7 +41,7 @@ test('registration API validates and safely creates public accounts', async (t) 
       password: 'a-test-password',
       role: 'student',
     };
-    async function post(body: unknown) {
+    async function post(body) {
       const response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -62,7 +62,7 @@ test('registration API validates and safely creates public accounts', async (t) 
         const document = saved.get(email.trim().toLowerCase());
         assert.ok(document);
         assert.notEqual(document.passwordHash, valid.password);
-        assert.equal(await bcrypt.compare(valid.password, document.passwordHash as string), true);
+        assert.equal(await bcrypt.compare(valid.password, document.passwordHash), true);
       }
     });
 
