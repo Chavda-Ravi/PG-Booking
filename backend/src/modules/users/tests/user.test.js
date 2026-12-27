@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { UserModel, USER_ROLES } from './user.js';
+import { UserModel, USER_ROLES } from '../models/User.js';
 
 function validUser() {
   return {

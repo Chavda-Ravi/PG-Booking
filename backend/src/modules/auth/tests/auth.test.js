@@ -4,8 +4,8 @@ import { test } from 'node:test';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
-import { app } from '../app.js';
-import { UserModel } from '../models/user.js';
+import { app } from '../../../app.js';
+import { UserModel } from '../../users/models/User.js';
 
 test('login and protected routes enforce credentials, status and role', async (t) => {
   process.env.JWT_SECRET = 'local-test-secret-with-more-than-32-characters';
@@ -42,10 +42,14 @@ test('login and protected routes enforce credentials, status and role', async (t
         const response = await login(user.email.toUpperCase(), 'correct-password');
         assert.equal(response.status, 200);
         const result = await response.json();
-        assert.equal(result.user.role, user.role);
+        const expected = { id: user._id.toString(), name: user.name, email: user.email, role: user.role };
+        assert.deepEqual(result, { token: result.token, expiresIn: 3600, user: expected });
         assert.ok(!JSON.stringify(result).includes(hash));
-        assert.equal((await get('/me', result.token)).status, 200);
-        assert.equal((await get(`/dashboard/${user.role}`, result.token)).status, 200);
+        for (const path of ['/me', '/dashboard/' + user.role]) {
+          const session = await get(path, result.token);
+          assert.equal(session.status, 200);
+          assert.deepEqual(await session.json(), { user: expected });
+        }
         const otherRole = user.role === 'student' ? 'pg_owner' : 'student';
         assert.equal((await get(`/dashboard/${otherRole}`, result.token)).status, 403);
       }
@@ -61,6 +65,15 @@ test('login and protected routes enforce credentials, status and role', async (t
       assert.equal((await login(users[0].email, 'correct-password')).status, 403);
       users[0].accountStatus = 'active';
     });
+    await t.test('does not expose database errors', async (t) => {
+      t.mock.method(UserModel.collection, 'findOne', async () => {
+        throw new Error('private database details');
+      });
+      const result = await login(users[0].email, 'correct-password');
+      assert.equal(result.status, 500);
+      assert.deepEqual(await result.json(), { message: 'Unable to log in. Please try again later.' });
+    });
+
     await t.test('rejects missing, expired, tampered and suspended sessions', async () => {
       assert.equal((await get('/me')).status, 401);
       assert.equal((await get('/me', 'bad-token')).status, 401);
