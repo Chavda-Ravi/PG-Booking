@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, test, vi } from 'vitest';
-import { AppRoutes } from './routes.jsx';
+import { AppRoutes } from '../routes/routes.jsx';
 
 const user = { id: '123', name: 'A Student', email: 'student@example.com', role: 'student' };
 

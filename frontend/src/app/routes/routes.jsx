@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useNavigate, useParams } from 'react-router-dom';
-import { Registration } from './App.jsx';
-import { DashboardHome, DashboardLayout } from './DashboardLayout.jsx';
-import { dashboardLinks, profileLink } from './dashboardLinks.js';
-import { StudentProfile } from './StudentProfile.jsx';
+import { Registration } from '../../modules/auth/pages/Registration.jsx';
+import { DashboardHome, DashboardLayout } from '../../modules/dashboard/layouts/DashboardLayout.jsx';
+import { dashboardLinks, profileLink } from '../../modules/dashboard/constants/dashboardLinks.js';
+import { StudentProfile } from '../../modules/profiles/pages/StudentProfile.jsx';
 
 const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '');
 const storageKey = 'pg-booking-session';

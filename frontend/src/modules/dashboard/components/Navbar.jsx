@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, House, LogOut, Menu, UserRound, X } from 'lucide-react';
 import { Link, NavLink, useLocation, useMatch } from 'react-router-dom';
-import { dashboardLinks, profileLink } from './dashboardLinks.js';
+import { dashboardLinks, profileLink } from '../constants/dashboardLinks.js';
 
 export function Avatar({ name }) {
   const names = name?.trim().split(/\s+/) ?? [];

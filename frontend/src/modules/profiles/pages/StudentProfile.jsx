@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LockKeyhole } from 'lucide-react';
-import { Avatar } from './Navbar.jsx';
+import { Avatar } from '../../dashboard/components/Navbar.jsx';
 
 export function StudentProfile({ apiUrl, token, onLogout, onNameChange }) {
   const [profile, setProfile] = useState(null);

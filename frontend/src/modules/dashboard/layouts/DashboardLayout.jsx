@@ -1,7 +1,7 @@
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { Link, Outlet } from 'react-router-dom';
-import { Navbar } from './Navbar.jsx';
-import { dashboardLinks, profileLink } from './dashboardLinks.js';
+import { Navbar } from '../components/Navbar.jsx';
+import { dashboardLinks, profileLink } from '../constants/dashboardLinks.js';
 
 export function DashboardLayout({ user, onLogout }) {
   return (

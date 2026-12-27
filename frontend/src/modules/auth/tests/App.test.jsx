@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
-import { Registration } from './App.jsx';
+import { Registration } from '../pages/Registration.jsx';
 
 function App() {
   return <MemoryRouter><Registration /></MemoryRouter>;
