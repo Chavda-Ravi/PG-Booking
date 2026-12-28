@@ -1,19 +1,7 @@
-# Dependencies
 node_modules/
-
-# Build output
 dist/
-
-# Environment variables
 .env
 .env.*
 !.env.example
-
-# Logs
 *.log
-
-# Test coverage
-coverage/
-
-# TypeScript build artifacts
 *.tsbuildinfo

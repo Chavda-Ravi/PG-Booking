@@ -1,7 +1,7 @@
 import { app } from './app.js';
 import { env, jwtConfig } from './config/env.js';
 import { connectDatabase } from './config/database.js';
-import { ensureUserIndexes } from './modules/users/repositories/accountRepository.js';
+import { UserModel } from './models/user.js';
 import mongoose from 'mongoose';
 
 async function startServer() {
@@ -14,7 +14,7 @@ async function startServer() {
   }
   try {
     await connectDatabase();
-    await ensureUserIndexes();
+    await UserModel.createIndexes();
   } catch {
     console.error('Database initialization failed. Check MongoDB access and the user email index.');
     await mongoose.disconnect();

@@ -2,7 +2,7 @@ import { stdin, stdout } from 'node:process';
 import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
 import mongoose from 'mongoose';
-import { provisionSuperAdmin } from '../modules/users/services/provisionSuperAdminService.js';
+import { provisionSuperAdmin } from './provision-super-admin.js';
 
 async function promptForCredentials() {
   let hideInput = false;

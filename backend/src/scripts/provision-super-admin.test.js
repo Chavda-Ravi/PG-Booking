@@ -3,8 +3,8 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcrypt';
-import { UserModel } from '../modules/users/models/User.js';
-import { provisionSuperAdmin } from '../modules/users/services/provisionSuperAdminService.js';
+import { UserModel } from '../models/user.js';
+import { provisionSuperAdmin } from './provision-super-admin.js';
 
 const credentials = {
   name: ' Example Admin ',
