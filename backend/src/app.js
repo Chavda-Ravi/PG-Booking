@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import { env } from './config/env.js';
+import { handleError, handleNotFound } from './middleware/errors.js';
 import { healthRouter } from './routes/health.js';
 import { registrationRouter } from './routes/registration.js';
 import { authRouter } from './routes/auth.js';
@@ -14,11 +15,5 @@ app.use('/api/auth', registrationRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/student/profile', studentProfileRouter);
 
-const handleJsonErrors = (error, _request, response, next) => {
-  if (error instanceof SyntaxError && 'body' in error) {
-    response.status(400).json({ message: 'Request body must contain valid JSON.' });
-    return;
-  }
-  next(error);
-};
-app.use(handleJsonErrors);
+app.use(handleNotFound);
+app.use(handleError);
