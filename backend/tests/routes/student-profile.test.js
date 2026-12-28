@@ -3,8 +3,8 @@ import { once } from 'node:events';
 import { test } from 'node:test';
 import jwt from 'jsonwebtoken';
 import { Types } from 'mongoose';
-import { app } from '../app.js';
-import { UserModel } from '../models/user.js';
+import { app } from '../../src/app.js';
+import { UserModel } from '../../src/models/user.js';
 
 test('student profile API protects and validates profile data', async (t) => {
   const secret = 'local-test-secret-with-more-than-32-characters';

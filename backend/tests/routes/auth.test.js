@@ -4,8 +4,8 @@ import { test } from 'node:test';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
-import { app } from '../app.js';
-import { UserModel } from '../models/user.js';
+import { app } from '../../src/app.js';
+import { UserModel } from '../../src/models/user.js';
 
 test('login and protected routes enforce credentials, status and role', async (t) => {
   process.env.JWT_SECRET = 'local-test-secret-with-more-than-32-characters';

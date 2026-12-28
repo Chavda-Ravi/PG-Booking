@@ -3,8 +3,8 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcrypt';
-import { UserModel } from '../models/user.js';
-import { provisionSuperAdmin } from './provision-super-admin.js';
+import { UserModel } from '../../src/models/user.js';
+import { provisionSuperAdmin } from '../../src/scripts/provision-super-admin.js';
 
 const credentials = {
   name: ' Example Admin ',
@@ -84,7 +84,7 @@ test('provisions Super Admins against the unique email index', async (t) => {
 });
 
 test('the command rejects non-interactive credentials without echoing them', () => {
-  const script = fileURLToPath(new URL('./create-super-admin.js', import.meta.url));
+  const script = fileURLToPath(new URL('../../src/scripts/create-super-admin.js', import.meta.url));
   const result = spawnSync(process.execPath, [script], {
     input: Object.values(credentials).join('\n'),
     encoding: 'utf8',

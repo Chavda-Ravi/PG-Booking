@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { test } from 'node:test';
 import bcrypt from 'bcrypt';
-import { app } from '../app.js';
-import { UserModel } from '../models/user.js';
+import { app } from '../../src/app.js';
+import { UserModel } from '../../src/models/user.js';
 
 test('registration API validates and safely creates public accounts', async (t) => {
   const saved = new Map();

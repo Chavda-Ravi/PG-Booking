@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { test } from 'node:test';
-import { app } from '../app.js';
-import { UserModel } from '../models/user.js';
+import { app } from '../../src/app.js';
+import { UserModel } from '../../src/models/user.js';
 
 test('application error responses', async (t) => {
   const server = app.listen(0, '127.0.0.1');

@@ -35,6 +35,7 @@ frontend/
     main.jsx          Mounts React
     App.jsx           Homepage
     styles.css        Homepage styles
+  tests/              Frontend tests (Vitest)
   vite.config.js      React plugin and development port
 backend/
   .env.example        Local configuration template
@@ -44,6 +45,7 @@ backend/
     routes/health.js  Handles GET /api/health
     app.js            Configures Express, CORS and routes
     server.js         Starts the HTTP listener
+  tests/              Backend tests (Node.js), grouped by layer
 ```
 
 Each app has its own npm manifest and lockfile. Use Node.js 22.18 or later in the 22.x line and npm.
@@ -83,9 +85,9 @@ Open [the homepage](http://localhost:5173) to use the registration form. The fro
 
 From `backend/`, run `npm start` to serve the API directly with Node.js. From `frontend/`, run `npm run build` to create `dist/`, then run `npm run preview` to preview the built site at the URL Vite prints.
 
-### Backend tests
+### Backend and frontend tests
 
-From `backend/`, run `npm test` to run the model, registration, authentication API, Student profile API, and Super Admin provisioning tests with Node.js. The tests use mocked database operations and do not require MongoDB. From `frontend/`, run `npm test` to check registration, login, route protection, logout, and Student profile editing with a mocked API.
+From `backend/`, run `npm test` to run the error handling, model, registration, authentication API, Student profile API, and Super Admin provisioning tests with Node.js. The tests use mocked database operations and do not require MongoDB. From `frontend/`, run `npm test` to check registration, login, route protection, logout, and Student profile editing with a mocked API.
 
 The User model stores roles as `student`, `pg_owner`, and `super_admin`, and account statuses as `active` or `suspended`. Email uniqueness is enforced by a MongoDB unique index, so the index must be built before duplicate emails can be rejected.
 
