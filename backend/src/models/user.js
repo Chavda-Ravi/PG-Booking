@@ -4,6 +4,12 @@ export const USER_ROLES = ['student', 'pg_owner', 'super_admin'];
 
 export const ACCOUNT_STATUSES = ['active', 'suspended'];
 
+function isValidPhoneNumber(value) {
+  if (!/^\+?[\d\s()-]+$/.test(value)) return false;
+  const digits = value.replace(/\D/g, '').length;
+  return digits >= 7 && digits <= 15;
+}
+
 const userSchema = new Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 100 },
@@ -21,10 +27,7 @@ const userSchema = new Schema(
       required: true,
       trim: true,
       validate: {
-        validator: (value) =>
-          /^\+?[\d\s()-]+$/.test(value) &&
-          value.replace(/\D/g, '').length >= 7 &&
-          value.replace(/\D/g, '').length <= 15,
+        validator: isValidPhoneNumber,
         message: 'Phone number must contain 7 to 15 digits.',
       },
     },
@@ -36,6 +39,16 @@ const userSchema = new Schema(
     },
     collegeName: { type: String, trim: true, maxlength: 120 },
     city: { type: String, trim: true, maxlength: 100 },
+    businessName: { type: String, trim: true, maxlength: 120 },
+    businessAddress: { type: String, trim: true, maxlength: 300 },
+    alternatePhoneNumber: {
+      type: String,
+      trim: true,
+      validate: {
+        validator: (value) => value === '' || isValidPhoneNumber(value),
+        message: 'Alternate phone number must contain 7 to 15 digits.',
+      },
+    },
     role: { type: String, required: true, enum: USER_ROLES },
     accountStatus: {
       type: String,
